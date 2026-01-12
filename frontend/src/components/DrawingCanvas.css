@@ -1,0 +1,33 @@
+.canvas-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+}
+
+canvas {
+    border: 2px solid #333;
+    cursor: crosshair;
+    background: white;
+}
+
+.toolbar {
+    margin-bottom: 10px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.toolbar button {
+    padding: 8px 18px;
+    font-size: 14px;
+    cursor: pointer;
+    background: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 4px;
+}
+
+.toolbar button:hover {
+    background: #45a049;
+}
