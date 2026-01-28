@@ -3,7 +3,7 @@ import { useRef, useEffect, useState } from "react";
 export default function Drawingcanvas() {
   const canvasRef = useRef(null);
   const isDrawingRef = useRef(false);
-
+  const isEraserRef = useRef(false);
   const [penColor, setPenColor] = useState("#000000");
   const [penWidth, setPenWidth] = useState(3);
 
@@ -15,7 +15,7 @@ export default function Drawingcanvas() {
     ctx.lineJoin = "round";
     ctx.lineWidth = penWidth;
     ctx.strokeStyle = penColor;
-
+    
     const getMousePos = (e) => {
       const rect = canvas.getBoundingClientRect();
       return {
@@ -38,9 +38,18 @@ export default function Drawingcanvas() {
 
     const draw = (e) => {
       if (!isDrawingRef.current) return;
-      const { x, y } = getMousePos(e);
+      
+      ctx.lineWidth = penWidth;
+      if (isEraserRef.current) {
+        ctx.globalCompositeOperation = 'destination-out';
+      } else {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.strokeStyle = penColor;
+      }
+      const {x, y } = getMousePos(e);
       ctx.lineTo(x, y);
       ctx.stroke();
+    
     };
 
     canvas.addEventListener("mousedown", startDrawing);
@@ -49,6 +58,7 @@ export default function Drawingcanvas() {
     canvas.addEventListener("mouseleave", finishDrawing);
 
     return () => {
+      //Clean up code
       canvas.removeEventListener("mousedown", startDrawing);
       canvas.removeEventListener("mouseup", finishDrawing);
       canvas.removeEventListener("mousemove", draw);
@@ -62,20 +72,31 @@ export default function Drawingcanvas() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
   };
 
+  const activateEraser = () => {
+    isEraserRef.current = true;
+  }
+  
+  const activatePen = () => {
+    isEraserRef.current = false;
+  }
+
   return (
     <div>
       {/* TOOLBAR */}
       <div style={{ marginBottom: "100px" }}>
         {/* COLORS */}
-        <button onClick={() => setPenColor("#000000")}>Black</button>
-        <button onClick={() => setPenColor("red")}>Red</button>
-        <button onClick={() => setPenColor("blue")}>Blue</button>
-        <button onClick={() => setPenColor("green")}>Green</button>
+        <button onClick={() => {setPenColor("#000000"); activatePen()}}>Black</button>
+        <button onClick={() => {setPenColor("red"); activatePen()}}>Red</button>
+        <button onClick={() => {setPenColor("blue"); activatePen()}}>Blue</button>
+        <button onClick={() => {setPenColor("green"); activatePen()}}>Green</button>
 
         {/* SIZES */}
         <button onClick={() => setPenWidth(2)}>Thin</button>
         <button onClick={() => setPenWidth(5)}>Medium</button>
         <button onClick={() => setPenWidth(10)}>Large</button>
+
+        {/*ERASER */}
+        <button onClick={activateEraser}>Eraser</button>
 
         {/* CLEAR */}
         <button onClick={clearCanvas}>Clear</button>
