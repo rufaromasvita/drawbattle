@@ -1,9 +1,11 @@
 import { useRef, useEffect, useState } from "react";
+import React from "react";
 
 export default function Drawingcanvas() {
   const canvasRef = useRef(null);
   const isDrawingRef = useRef(false);
   const isEraserRef = useRef(false);
+
   const [penColor, setPenColor] = useState("#000000");
   const [penWidth, setPenWidth] = useState(3);
 
@@ -27,13 +29,13 @@ export default function Drawingcanvas() {
     const startDrawing = (e) => {
       isDrawingRef.current = true;
       const { x, y } = getMousePos(e);
-      ctx.beginPath();
+      ctx.beginPath(); //resets the path so the new stroke starts independently
       ctx.moveTo(x, y);
     };
 
     const finishDrawing = () => {
       isDrawingRef.current = false;
-      ctx.beginPath();
+      ctx.beginPath(); //clears path memory to prevent ghost lines on the next stroke
     };
 
     const draw = (e) => {
@@ -85,10 +87,9 @@ export default function Drawingcanvas() {
       {/* TOOLBAR */}
       <div style={{ marginBottom: "100px" }}>
         {/* COLORS */}
-        <button onClick={() => {setPenColor("#000000"); activatePen()}}>Black</button>
-        <button onClick={() => {setPenColor("red"); activatePen()}}>Red</button>
-        <button onClick={() => {setPenColor("blue"); activatePen()}}>Blue</button>
-        <button onClick={() => {setPenColor("green"); activatePen()}}>Green</button>
+        <input type = "color"
+         value = {penColor}
+          onChange={(e) => {setPenColor(e.target.value); activatePen()}}/>
 
         {/* SIZES */}
         <button onClick={() => setPenWidth(2)}>Thin</button>
