@@ -2,11 +2,11 @@ from flask import Flask, jsonify
 from flask_cors import CORS
 
 app = Flask(__name__)
-CORS(app) #allows frontend to connect
+CORS(app) # Allow frontend to connect
 
 @app.route('/api/hello', methods=['GET'])
 def hello():
-    return jsonify({"message": "Hello from Drawbattle!"})
+    return jsonify({"message": "Hello from DrawBattle!"})
 
 if __name__ == '__main__':
     app.run(debug=True, port=5000)
