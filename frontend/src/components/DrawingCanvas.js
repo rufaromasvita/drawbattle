@@ -1,5 +1,8 @@
 import { useRef, useEffect, useState } from "react";
 import React from "react";
+import { io } from "socket.io-client";
+
+const socket = io("http://localhost:5000") //connect to websocket
 
 export default function Drawingcanvas() {
   const canvasRef = useRef(null);
@@ -17,6 +20,11 @@ export default function Drawingcanvas() {
     ctx.lineJoin = "round";
     ctx.lineWidth = penWidth;
     ctx.strokeStyle = penColor;
+
+    //confirm connection to WebSocket
+    socket.on("connect", () => {
+      console.log("connected to server");
+    })
     
     const getMousePos = (e) => {
       const rect = canvas.getBoundingClientRect();
