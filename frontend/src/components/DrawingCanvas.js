@@ -1,8 +1,4 @@
 import { useRef, useEffect, useState } from "react";
-import React from "react";
-import { io } from "socket.io-client";
-
-const socket = io("http://localhost:5000") //connect to websocket
 
 export default function Drawingcanvas() {
   const canvasRef = useRef(null);
@@ -21,11 +17,6 @@ export default function Drawingcanvas() {
     ctx.lineWidth = penWidth;
     ctx.strokeStyle = penColor;
 
-    //confirm connection to WebSocket
-    socket.on("connect", () => {
-      console.log("connected to server");
-    })
-    
     const getMousePos = (e) => {
       const rect = canvas.getBoundingClientRect();
       return {
@@ -37,13 +28,13 @@ export default function Drawingcanvas() {
     const startDrawing = (e) => {
       isDrawingRef.current = true;
       const { x, y } = getMousePos(e);
-      ctx.beginPath(); //resets the path so the new stroke starts independently
+      ctx.beginPath();
       ctx.moveTo(x, y);
     };
 
     const finishDrawing = () => {
       isDrawingRef.current = false;
-      ctx.beginPath(); //clears path memory to prevent ghost lines on the next stroke
+      ctx.beginPath();
     };
 
     const draw = (e) => {
@@ -51,15 +42,15 @@ export default function Drawingcanvas() {
       
       ctx.lineWidth = penWidth;
       if (isEraserRef.current) {
-        ctx.globalCompositeOperation = 'destination-out';
+        ctx.globalCompositeOperation = "destination-out";
       } else {
-        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalCompositeOperation = "source-over";
         ctx.strokeStyle = penColor;
       }
-      const {x, y } = getMousePos(e);
+
+      const { x, y } = getMousePos(e);
       ctx.lineTo(x, y);
       ctx.stroke();
-    
     };
 
     canvas.addEventListener("mousedown", startDrawing);
@@ -68,7 +59,6 @@ export default function Drawingcanvas() {
     canvas.addEventListener("mouseleave", finishDrawing);
 
     return () => {
-      //Clean up code
       canvas.removeEventListener("mousedown", startDrawing);
       canvas.removeEventListener("mouseup", finishDrawing);
       canvas.removeEventListener("mousemove", draw);
@@ -84,34 +74,31 @@ export default function Drawingcanvas() {
 
   const activateEraser = () => {
     isEraserRef.current = true;
-  }
-  
+  };
+
   const activatePen = () => {
     isEraserRef.current = false;
-  }
+  };
 
   return (
     <div>
-      {/* TOOLBAR */}
       <div style={{ marginBottom: "100px" }}>
-        {/* COLORS */}
-        <input type = "color"
-         value = {penColor}
-          onChange={(e) => {setPenColor(e.target.value); activatePen()}}/>
-
-        {/* SIZES */}
+        <input
+          type="color"
+          value={penColor}
+          onChange={(e) => {
+            setPenColor(e.target.value);
+            activatePen();
+          }}
+        />
         <button onClick={() => setPenWidth(2)}>Thin</button>
         <button onClick={() => setPenWidth(5)}>Medium</button>
         <button onClick={() => setPenWidth(10)}>Large</button>
 
-        {/*ERASER */}
         <button onClick={activateEraser}>Eraser</button>
-
-        {/* CLEAR */}
         <button onClick={clearCanvas}>Clear</button>
       </div>
 
-      {/* CANVAS */}
       <canvas
         ref={canvasRef}
         width={600}
