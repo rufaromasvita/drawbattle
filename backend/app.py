@@ -1,6 +1,6 @@
 from flask import Flask, jsonify, request
 from flask_cors import CORS
-from flask_socketio import SocketIO, emit
+from flask_socketio import SocketIO, emit,send, join_room, leave_room
 
 app = Flask(__name__)
 CORS(app)
@@ -35,6 +35,15 @@ def handle_finish():
 @socketio.on("clearCanvas")
 def handle_clear():
     socketio.emit("clearCanvas")
+
+@socketio.on("join")
+def on_join(data):
+    room = data["room"]
+    username = data["username"]
+    
+    join_room(room)
+    send(username + " has joined the room", to=room)
+
 
 if __name__ == '__main__':
     socketio.run(app, debug=True, port=5001)
