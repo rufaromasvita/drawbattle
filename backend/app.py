@@ -40,10 +40,15 @@ def handle_clear():
 def on_join(data):
     room = data["room"]
     username = data["username"]
-    
     join_room(room)
     send(username + " has joined the room", to=room)
 
+@socketio.on("leave")
+def on_leave(data):
+    room = data["room"]
+    username = data["username"]
+    leave_room(room)
+    send(username + " has left the room", to=room)
 
 if __name__ == '__main__':
     socketio.run(app, debug=True, port=5001)
