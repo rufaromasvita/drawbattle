@@ -1,7 +1,10 @@
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 from flask_socketio import SocketIO, emit,send, join_room, leave_room
+import random
+import string
 
+rooms = {}
 app = Flask(__name__)
 CORS(app)
 app.config['SECRET_KEY'] = 'secret!'
@@ -11,6 +14,10 @@ socketio = SocketIO(app, cors_allowed_origins="*")
 @app.route('/', methods=['GET'])
 def hello():
     return jsonify({"message": "Hello from DrawBattle"})
+
+
+def generate_room_code():
+    return ''.join(random.choices(string.ascii_uppercase, k=4))
 
 @socketio.on('connect')
 def handle_connect():
@@ -22,6 +29,7 @@ def handle_disconnect():
     
 @socketio.on("draw")
 def handle_draw(data):
+    room = data["room"]
     socketio.emit("draw", data)
 
 @socketio.on("startDrawing")
@@ -36,19 +44,22 @@ def handle_finish():
 def handle_clear():
     socketio.emit("clearCanvas")
 
-@socketio.on("join")
-def on_join(data):
-    room = data["room"]
-    username = data["username"]
-    join_room(room)
-    send(username + " has joined the room", to=room)
+@socketio.on("create_room")
+def create_room(data):
+    name = data["name"]
+    room_id = generate_room_code()
+    
+    rooms[room_id] = {
+        "id": room_id,
+        "host": request.sid,
+        "players": [{"id": request.sid, "name":name}],
+        "canvas": []
+    }
+    join_room(room_id)
+    
+    emit("room created", rooms[room_id], room=request.sid)
 
-@socketio.on("leave")
-def on_leave(data):
-    room = data["room"]
-    username = data["username"]
-    leave_room(room)
-    send(username + " has left the room", to=room)
+
 
 if __name__ == '__main__':
     socketio.run(app, debug=True, port=5001)
